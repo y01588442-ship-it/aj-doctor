@@ -1,0 +1,63 @@
+name: Build Aaj Clinic Windows Installer (Setup.exe)
+on:
+  workflow_dispatch:
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+      - name: Generate Windows Desktop Wrapper
+        shell: pwsh
+        run: |
+          flutter config --enable-windows-desktop
+          flutter create --org com.yahyanashab --project-name smilecare --platforms=windows .
+          flutter pub get
+      - name: Build Windows Release (.exe)
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "aaj-clinic-windows-portable.zip" -Force
+      - name: Build Windows Setup Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "ISCC.exe" }
+          $iss = @(
+            '[Setup]'
+            'AppName=Aaj Clinic'
+            'AppVersion=2.0.0'
+            'AppPublisher=Yahya Nashab'
+            'DefaultDirName={autopf}\AajClinic'
+            'DefaultGroupName=Aaj Clinic'
+            'OutputDir=out_setup'
+            'OutputBaseFilename=AajClinic-Setup'
+            'Compression=lzma'
+            'SolidCompression=yes'
+            'WizardStyle=modern'
+            'PrivilegesRequired=lowest'
+            ''
+            '[Files]'
+            'Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs'
+            ''
+            '[Icons]'
+            'Name: "{group}\Aaj Clinic"; Filename: "{app}\smilecare.exe"'
+            'Name: "{autodesktop}\Aaj Clinic"; Filename: "{app}\smilecare.exe"'
+            ''
+            '[Run]'
+            'Filename: "{app}\smilecare.exe"; Description: "Run Aaj Clinic"; Flags: nowait postinstall skipifsilent'
+          )
+          $iss | Set-Content -Path "installer.iss" -Encoding UTF8
+          & $iscc "installer.iss"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aaj-clinic-setup-exe
+          path: out_setup/AajClinic-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aaj-clinic-windows-portable
+          path: aaj-clinic-windows-portable.zip
