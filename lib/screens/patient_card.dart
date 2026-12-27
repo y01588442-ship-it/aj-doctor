@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models.dart';
 import '../rx_printer.dart';
 import '../store.dart';
+import '../widgets/realistic_tooth.dart';
 
 class PatientCardScreen extends StatefulWidget {
   final ClinicStore store;
@@ -111,11 +112,60 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  isBatch
-                      ? 'تطبيق إجراءات على ${sortedTeeth.length} أسنان (${sortedTeeth.map((t) => '#$t').join('، ')})'
-                      : 'السن #${sortedTeeth.first} — إضافة إجراء أو أكثر',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.obsidian),
+                Row(
+                  children: [
+                    if (!isBatch) ...[
+                      Builder(
+                        builder: (_) {
+                          final baseStatuses = _toothStatuses(
+                            Map<String, dynamic>.from((teethMap[sortedTeeth.first.toString()] ?? {}) as Map),
+                            histAll,
+                            sortedTeeth.first,
+                          );
+                          final previewStatuses = <String>[
+                            ...baseStatuses,
+                            ...selectedKeys.where((k) => k != 'healthy'),
+                          ];
+                          return Container(
+                            width: 72,
+                            height: 102,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: AppColors.ivory,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: RealisticToothWidget(
+                              number: sortedTeeth.first,
+                              statuses: previewStatuses,
+                              allProcedures: allProcs,
+                              width: 62,
+                              height: 92,
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isBatch
+                                ? 'تطبيق إجراءات على ${sortedTeeth.length} أسنان (${sortedTeeth.map((t) => '#$t').join('، ')})'
+                                : 'السن #${sortedTeeth.first} — ${ToothAnatomy.of(sortedTeeth.first).label} ${ToothAnatomy.of(sortedTeeth.first).isUpper ? 'علوي' : 'سفلي'}',
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.obsidian),
+                          ),
+                          if (!isBatch)
+                            Text(
+                              'معاينة فورية • ${ToothAnatomy.of(sortedTeeth.first).rootCount} ${ToothAnatomy.of(sortedTeeth.first).rootCount == 1 ? 'جذر' : 'جذور'} — اختر إجراءً أو عدة إجراءات معاً',
+                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.muted),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 if (existingEntries.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -382,79 +432,162 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
     );
   }
 
-  Widget _buildArch(List<int> nums, Map<String, dynamic> teeth, List<dynamic> hist) {
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      alignment: WrapAlignment.center,
-      children: nums.map((n) {
-        final tData = teeth[n.toString()] is Map ? Map<String, dynamic>.from(teeth[n.toString()] as Map) : <String, dynamic>{};
-        final sts = _toothStatuses(tData, hist, n);
-        final stKey = sts.isNotEmpty ? sts.first : (tData['status'] ?? 'healthy').toString();
-        final meta = widget.store.allProcedures.firstWhere(
-          (e) => e.key == stKey,
-          orElse: () => kBuiltInProcedures.first,
-        );
-        final isSel = selectedTeeth.contains(n);
-        return InkWell(
-          onTap: () {
-            if (multiSelect) {
-              setState(() {
-                if (isSel) {
-                  selectedTeeth.remove(n);
-                } else {
-                  selectedTeeth.add(n);
-                }
-              });
+  Widget _buildToothTap(int n, Map<String, dynamic> teeth, List<dynamic> hist, double toothW, double toothH) {
+    final tData = teeth[n.toString()] is Map ? Map<String, dynamic>.from(teeth[n.toString()] as Map) : <String, dynamic>{};
+    final sts = _toothStatuses(tData, hist, n);
+    final isSel = selectedTeeth.contains(n);
+    return InkWell(
+      onTap: () {
+        if (multiSelect) {
+          setState(() {
+            if (isSel) {
+              selectedTeeth.remove(n);
             } else {
-              _openToothEditor([n]);
+              selectedTeeth.add(n);
             }
-          },
-          borderRadius: BorderRadius.circular(10),
-          child: Stack(
-            clipBehavior: Clip.none,
+          });
+        } else {
+          _openToothEditor([n]);
+        }
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: RealisticToothWidget(
+        number: n,
+        statuses: sts,
+        allProcedures: widget.store.allProcedures,
+        selected: isSel,
+        width: toothW,
+        height: toothH,
+      ),
+    );
+  }
+
+  Widget _buildArch(List<int> nums, Map<String, dynamic> teeth, List<dynamic> hist) {
+    final isUpper = nums.first <= 16;
+    return LayoutBuilder(
+      builder: (ctx, c) {
+        final totalW = c.maxWidth;
+        final fitAll = totalW >= 540;
+        final perRow = fitAll ? 16 : 8;
+        final toothW = ((totalW - (perRow - 1) * 2 - 12) / perRow).clamp(32.0, 44.0);
+        final toothH = toothW * 1.62;
+
+        Widget buildRow(List<int> rowNums, {bool showMidline = false}) {
+          final items = <Widget>[];
+          for (int i = 0; i < rowNums.length; i++) {
+            if (showMidline && i == rowNums.length ~/ 2) {
+              items.add(
+                Container(
+                  width: 1.5,
+                  height: toothH * 0.72,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  color: AppColors.gold.withOpacity(0.55),
+                ),
+              );
+            }
+            items.add(_buildToothTap(rowNums[i], teeth, hist, toothW, toothH));
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: items,
+          );
+        }
+
+        if (fitAll) {
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFAF5EE),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border.withOpacity(0.7)),
+            ),
+            child: buildRow(nums, showMidline: true),
+          );
+        }
+
+        // على شاشة الجوال: صفّان متناظران من 8 أسنان لكل فك لتكون الأشكال التشريحية واضحة وكبيرة
+        final rightHalf = nums.sublist(0, 8);
+        final leftHalf = nums.sublist(8, 16);
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFAF5EE),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border.withOpacity(0.7)),
+          ),
+          child: Column(
             children: [
-              Container(
-                width: 38,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSel ? AppColors.obsidian : meta.bg,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isSel ? AppColors.gold : meta.stroke,
-                    width: isSel ? 2.2 : 1.5,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(isSel ? '✓' : '🦷', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: isSel ? const Color(0xFFE7CE98) : null)),
-                    Text('$n', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: isSel ? const Color(0xFFE7CE98) : meta.stroke)),
-                  ],
-                ),
+              Text(
+                isUpper ? 'يمين الفك العلوي (1 ← 8)' : 'يمين الفك السفلي (32 ← 25)',
+                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.muted),
               ),
-              if (sts.length > 1 && !isSel)
-                Positioned(
-                  top: -4,
-                  right: -4,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: AppColors.obsidian,
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: const Color(0xFFE7CE98), width: 1),
-                    ),
-                    child: Text(
-                      '${sts.length}',
-                      style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: Color(0xFFE7CE98)),
-                    ),
-                  ),
-                ),
+              const SizedBox(height: 3),
+              buildRow(rightHalf),
+              const SizedBox(height: 8),
+              Text(
+                isUpper ? 'يسار الفك العلوي (9 ← 16)' : 'يسار الفك السفلي (24 ← 17)',
+                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.muted),
+              ),
+              const SizedBox(height: 3),
+              buildRow(leftHalf),
             ],
           ),
         );
-      }).toList(),
+      },
+    );
+  }
+
+  Widget _buildLegend() {
+    const items = [
+      ('caries', 'نخر', Color(0xFFDC2626)),
+      ('filling', 'حشوة', Color(0xFF2563EB)),
+      ('rct', 'عصب', Color(0xFF7C3AED)),
+      ('post_core', 'وتد', Color(0xFF6D28D9)),
+      ('retreat', 'إعادة', Color(0xFFBE185D)),
+      ('crown', 'تاج ذهبي', Color(0xFFB45309)),
+      ('crown_porcelain', 'خزفي', Color(0xFFD97706)),
+      ('crown_zircon', 'زيركون', Color(0xFF475569)),
+      ('implant', 'زراعة', Color(0xFF059669)),
+      ('extract', 'قلع/فارغ', Color(0xFF64748B)),
+      ('scaling', 'تنظيف', Color(0xFF0284C7)),
+      ('denture', 'تعويضات', Color(0xFF0369A1)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 5,
+        alignment: WrapAlignment.center,
+        children: items.map((it) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+            decoration: BoxDecoration(
+              color: AppColors.ivory,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: it.$1 == 'extract' ? Colors.transparent : it.$3,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: it.$3, width: 1.4),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  it.$2,
+                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.obsidian),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -581,6 +714,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                     _buildArch(List.generate(16, (i) => 32 - i), teeth, hist),
                     const SizedBox(height: 6),
                     const Text('الفك السفلي (32 ← 17)', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.muted)),
+                    _buildLegend(),
                     if (multiSelect && selectedTeeth.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       SizedBox(
