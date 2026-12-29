@@ -652,15 +652,16 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 1.5),
-            child: RealisticToothWidget(
-              toothNum: n,
-              statuses: sts,
-              allProcedures: widget.allProcedures,
-              selected: selected,
-              multiSelect: widget.multiSelect,
+            child: GestureDetector(
               onTap: () => widget.onToothTap(n),
-              width: 36,
-              height: 58,
+              child: RealisticToothWidget(
+                number: n,
+                statuses: sts,
+                allProcedures: widget.allProcedures,
+                selected: selected,
+                width: 36,
+                height: 58,
+              ),
             ),
           ),
         );
