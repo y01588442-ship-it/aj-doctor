@@ -81,7 +81,7 @@ class UpdateChecker {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: Text(
               forceUpdate ? '🚨 تحديث مهم مطلوب (v$latest)' : '✨ تحديث جديد متوفر (v$latest)',
-              style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.obsidian, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.silverText, fontSize: 16),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -93,7 +93,7 @@ class UpdateChecker {
                 ),
                 if (notes.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text(notes, style: const TextStyle(fontSize: 13, color: AppColors.obsidian, height: 1.45)),
+                  Text(notes, style: const TextStyle(fontSize: 13, color: AppColors.silverText, height: 1.45)),
                 ],
               ],
             ),
@@ -107,7 +107,7 @@ class UpdateChecker {
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.obsidian,
-                    foregroundColor: const Color(0xFFE7CE98),
+                    foregroundColor: const Color(0xFF38BDF8),
                   ),
                   icon: const Icon(Icons.system_update, size: 18),
                   label: const Text('تحديث الآن', style: TextStyle(fontWeight: FontWeight.w900)),

@@ -136,7 +136,7 @@ class RealisticToothWidget extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     height: 1.05,
                     color: selected
-                        ? const Color(0xFFE7CE98)
+                        ? const Color(0xFF38BDF8)
                         : isExtracted
                             ? const Color(0xFF64748B)
                             : AppColors.obsidian,
@@ -152,10 +152,10 @@ class RealisticToothWidget extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: const BoxDecoration(
-                  color: AppColors.obsidian,
+                  color: AppColors.silverText,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, size: 9, color: Color(0xFFE7CE98)),
+                child: const Icon(Icons.check, size: 9, color: Color(0xFF38BDF8)),
               ),
             )
           else if (active.length > 1)
@@ -165,16 +165,16 @@ class RealisticToothWidget extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
-                  color: AppColors.obsidian,
+                  color: AppColors.silverText,
                   borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0xFFE7CE98), width: 1),
+                  border: Border.all(color: const Color(0xFF38BDF8), width: 1),
                 ),
                 child: Text(
                   '${active.length}',
                   style: const TextStyle(
                     fontSize: 7.5,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFFE7CE98),
+                    color: Color(0xFF38BDF8),
                     height: 1.0,
                   ),
                 ),
@@ -320,7 +320,7 @@ class _RealisticToothPainter extends CustomPainter {
     // ظل خفيف أسفل التاج
     canvas.save();
     canvas.translate(0, 1.2);
-    canvas.drawPath(crownPath, Paint()..color = const Color(0xFF0B2524).withOpacity(0.10));
+    canvas.drawPath(crownPath, Paint()..color = const Color(0xFF0284C7).withOpacity(0.10));
     canvas.restore();
 
     final crownFill = Paint()
@@ -328,10 +328,10 @@ class _RealisticToothPainter extends CustomPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: const [
-          Color(0xFFDDD2BA),
-          Color(0xFFFFFEFA),
-          Color(0xFFF6F0E2),
-          Color(0xFFD6C8AB),
+          Color(0xFFDCE4EE),
+          Color(0xFFFFFFFF),
+          Color(0xFFF1F5F9),
+          Color(0xFFCBD5E1),
         ],
         stops: const [0.0, 0.34, 0.72, 1.0],
       ).createShader(crownRect);
@@ -367,7 +367,7 @@ class _RealisticToothPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.0, w * 0.028)
-        ..color = const Color(0xFF7D6E56).withOpacity(0.90),
+        ..color = const Color(0xFF64748B).withOpacity(0.90),
     );
 
     // 7) تلبيسات التيجان (ذهبي / خزفي / زيركون) تغطي التاج بملمس معدني أو لؤلؤي حقيقي

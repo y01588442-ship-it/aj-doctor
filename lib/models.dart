@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// ثيم التيتانيوم الليلي والأزرق الجليدي (Matte Titanium & Ice-Cyan Glass)
+/// ثيم التيتانيوم الليلي والأزرق الجليدي الحقيقي (Full Dark Matte Titanium & Ice-Cyan Glass)
 class AppColors {
-  static const ivory = Color(0xFFF1F5F9);      // سطح بلاتيني فضي بارد (نهاري)
-  static const card = Color(0xFFFFFFFF);       // زجاج أبيض نقي
-  static const obsidian = Color(0xFF11151C);   // تيتانيوم داكن مطفي (ليلي)
+  static const ivory = Color(0xFF11151C);      // خلفية التيتانيوم الداكن المطفي
+  static const card = Color(0xFF18202B);       // بطاقات الزجاج الداكن
+  static const obsidian = Color(0xFF0E141D);   // حاويات التيتانيوم العميق
   static const gold = Color(0xFF38BDF8);       // أزرق جليدي مضيء (Ice-Cyan)
-  static const goldSoft = Color(0xFFE0F2FE);   // ضباب جليدي ناعم
-  static const goldText = Color(0xFF0284C7);   // أزرق جليدي عميق للنصوص
-  static const border = Color(0xFFCBD5E1);     // حافة تيتانيوم فضية رفيعة
-  static const muted = Color(0xFF64748B);      // رمادي معدني هادئ
-  static const emerald = Color(0xFF10B981);    // أخضر زمردي للحالات السليمة
-  static const rose = Color(0xFFF43F5E);       // وردي تنبيهي واضح
-  // توكنات التيتانيوم الليلي والأزرق الجليدي (Dark Titanium & Ice-Cyan Glass)
+  static const goldSoft = Color(0xFF172838);   // خلفية زجاجية جليدية ناعمة
+  static const goldText = Color(0xFF7DD3FC);   // نص أزرق جليدي واضح
+  static const border = Color(0xFF2B3A4D);     // حافة تيتانيوم معدنية رفيعة
+  static const muted = Color(0xFF94A3B8);      // نص ثانوي فضي هادئ
+  static const emerald = Color(0xFF10B981);    // أخضر زمردي
+  static const rose = Color(0xFFF43F5E);       // وردي تنبيهي
   static const titaniumBg = Color(0xFF11151C);
   static const titaniumCard = Color(0xFF18202B);
   static const titaniumBorder = Color(0xFF2B3A4D);

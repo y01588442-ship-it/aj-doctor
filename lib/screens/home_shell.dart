@@ -6,6 +6,7 @@ import '../models.dart';
 import '../update_checker.dart';
 import '../store.dart';
 import 'patient_card.dart';
+import 'clinic_hub_screen.dart';
 
 class HomeShellScreen extends StatefulWidget {
   final ClinicStore store;
@@ -31,7 +32,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.obsidian,
-        foregroundColor: const Color(0xFFE7CE98),
+        foregroundColor: const Color(0xFF38BDF8),
         title: Row(
           children: [
             ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset('assets/icon.png', width: 28, height: 28)),
@@ -46,12 +47,20 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'مركز العيادة المتقدم',
+            icon: const Icon(Icons.dashboard_customize_rounded, color: Color(0xFF38BDF8)),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ClinicHubScreen(store: widget.store)),
+            ),
+          ),
           Container(
             margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: AppColors.gold.withOpacity(0.2), borderRadius: BorderRadius.circular(99)),
-            child: Text('متبقي ${widget.store.daysRemaining} يوم', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFE7CE98))),
+            child: Text('متبقي ${widget.store.daysRemaining} يوم', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF38BDF8))),
           ),
         ],
       ),
@@ -128,7 +137,7 @@ class _FinanceTabState extends State<_FinanceTab> {
               TextField(controller: catCtrl, decoration: const InputDecoration(labelText: 'البيان / البند')),
               const SizedBox(height: 10),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
                 onPressed: () async {
                   final amt = num.tryParse(amtCtrl.text) ?? 0;
                   if (amt <= 0) return;
@@ -202,7 +211,7 @@ class _AppointmentsTabState extends State<_AppointmentsTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('📲 باركود حجز المواعيد للمرضى', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.obsidian)),
+            const Text('📲 باركود حجز المواعيد للمرضى', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.silverText)),
             const SizedBox(height: 8),
             QrImageView(data: s.bookingUrl, size: 190, backgroundColor: Colors.white),
             const SizedBox(height: 8),
@@ -218,7 +227,7 @@ class _AppointmentsTabState extends State<_AppointmentsTab> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
                     onPressed: () async {
                       await s.saveBookingCfg(fromCtrl.text.trim(), toCtrl.text.trim(), 30);
                       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ ومزامنة أوقات الدوام ✓')));
@@ -263,7 +272,7 @@ class _AppointmentsTabState extends State<_AppointmentsTab> {
           children: [
             const Text('جدول المواعيد', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
               icon: const Icon(Icons.qr_code_2, size: 18),
               label: const Text('باركود الحجز', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
               onPressed: _openQrSheet,
@@ -331,7 +340,7 @@ class _AppointmentsTabState extends State<_AppointmentsTab> {
               ),
               const SizedBox(height: 8),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
                 onPressed: () async {
                   if (nameCtrl.text.trim().isEmpty || !reSyPhone.hasMatch(normDigits(phoneCtrl.text))) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أدخل اسم المريض ورقم هاتف سوري من 10 أرقام يبدأ بـ 09')));
@@ -397,6 +406,20 @@ class _AppointmentsTabState extends State<_AppointmentsTab> {
                         icon: const Icon(Icons.chat, size: 14),
                         label: Text(st == 'cancelled' ? 'إشعار إلغاء' : st == 'postponed' ? 'إشعار تأجيل' : 'رسالة حجز', style: const TextStyle(fontSize: 11)),
                         onPressed: () => launchUrl(Uri.parse(waUrl(a['phone'].toString(), s.apptWhatsAppMessage(a))), mode: LaunchMode.externalApplication),
+                      ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF38BDF8),
+                          side: const BorderSide(color: Color(0xFF38BDF8)),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        ),
+                        icon: const Icon(Icons.notifications_active_outlined, size: 14),
+                        label: const Text('تذكير', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                        onPressed: () {
+                          final clinicName = (s.currentDoc?['clinic'] ?? 'عيادة عَاج').toString();
+                          final msg = 'مرحباً ${a['name']}،\nنذكّركم بموعدكم القادم في $clinicName بتاريخ ${a['date']} الساعة ${a['time']}.\nنتمنى لكم دوام الصحة والعافية 🤍\n(تذكير بالموعد)';
+                          launchUrl(Uri.parse(waUrl(a['phone'].toString(), msg)), mode: LaunchMode.externalApplication);
+                        },
                       ),
                       IconButton(icon: const Icon(Icons.delete_outline, color: AppColors.rose, size: 18), onPressed: () => s.deleteAppointment(a['id'].toString())),
                     ],
@@ -486,7 +509,7 @@ class _PatientsTabState extends State<_PatientsTab> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('سجلات المرضى (${s.patients.length})', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-            ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, foregroundColor: AppColors.obsidian), icon: const Icon(Icons.add, size: 18), label: const Text('مريض جديد', style: TextStyle(fontWeight: FontWeight.w900)), onPressed: _addPatientDialog),
+            ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, foregroundColor: const Color(0xFF0E141D)), icon: const Icon(Icons.add, size: 18), label: const Text('مريض جديد', style: TextStyle(fontWeight: FontWeight.w900)), onPressed: _addPatientDialog),
           ],
         ),
         const SizedBox(height: 8),
@@ -584,7 +607,7 @@ class _DebtsTabState extends State<_DebtsTab> {
           children: [
             const Text('ذمم المرضى', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
               icon: const Icon(Icons.receipt_long, size: 16),
               label: const Text('كشف حساب العيادة', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
               onPressed: _openClinicStatement,
@@ -686,7 +709,7 @@ class _AccountTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
                   onPressed: () async {
                     if (nameCtrl.text.trim().isEmpty) return;
                     await store.addInventoryItem(nameCtrl.text, qtyCtrl.text, status, '');
@@ -744,7 +767,7 @@ class _AccountTab extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(child: TextField(controller: priceCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر'))),
                   IconButton(
-                    icon: const Icon(Icons.add_circle, color: AppColors.obsidian),
+                    icon: const Icon(Icons.add_circle, color: AppColors.silverText),
                     onPressed: () async {
                       if (nameCtrl.text.trim().isEmpty) return;
                       await store.addCustomProcedure(nameCtrl.text.trim(), num.tryParse(priceCtrl.text) ?? 0);
@@ -821,7 +844,7 @@ class _AccountTab extends StatelessWidget {
                 Text('${doc['phone'] ?? ''} • ${doc['clinic'] ?? ''}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                 const Divider(height: 22),
                 ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98)),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
                   icon: const Icon(Icons.local_hospital),
                   label: const Text('🏥 العيادة (الموجود واللازم إحضاره)', style: TextStyle(fontWeight: FontWeight.w900)),
                   onPressed: () => _openClinicInv(context),
@@ -870,10 +893,10 @@ class _AccountTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.system_update, color: AppColors.obsidian),
+                  icon: const Icon(Icons.system_update, color: AppColors.silverText),
                   label: const Text(
                     'التحقق من وجود تحديثات (v${AppConst.appVersion})',
-                    style: TextStyle(color: AppColors.obsidian, fontWeight: FontWeight.w900, fontSize: 12),
+                    style: TextStyle(color: AppColors.silverText, fontWeight: FontWeight.w900, fontSize: 12),
                   ),
                   onPressed: () => UpdateChecker.check(context, store: store, manual: true),
                 ),

@@ -70,7 +70,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                   child: Image.asset('assets/icon.png', width: 68, height: 68, fit: BoxFit.cover),
                 ),
                 const SizedBox(height: 10),
-                const Text('عَاج', style: TextStyle(color: Color(0xFFE7CE98), fontSize: 28, fontWeight: FontWeight.w900)),
+                const Text('عَاج', style: TextStyle(color: Color(0xFF38BDF8), fontSize: 28, fontWeight: FontWeight.w900)),
                 const Text('نظام إدارة عيادة الأسنان', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 20),
                 Container(
@@ -89,7 +89,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: !isRegister ? AppColors.obsidian : AppColors.ivory,
-                                foregroundColor: !isRegister ? const Color(0xFFE7CE98) : AppColors.muted,
+                                foregroundColor: !isRegister ? const Color(0xFF38BDF8) : AppColors.muted,
                                 elevation: 0,
                               ),
                               onPressed: () => setState(() {
@@ -104,7 +104,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isRegister ? AppColors.obsidian : AppColors.ivory,
-                                foregroundColor: isRegister ? const Color(0xFFE7CE98) : AppColors.muted,
+                                foregroundColor: isRegister ? const Color(0xFF38BDF8) : AppColors.muted,
                                 elevation: 0,
                               ),
                               onPressed: () => setState(() {
@@ -164,7 +164,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.obsidian,
-                          foregroundColor: const Color(0xFFE7CE98),
+                          foregroundColor: const Color(0xFF38BDF8),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
@@ -194,7 +194,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
   InputDecoration _dec(String hint, IconData icon) => InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon, size: 19, color: AppColors.obsidian),
+        prefixIcon: Icon(icon, size: 19, color: AppColors.silverText),
         filled: true,
         fillColor: AppColors.ivory,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -245,7 +245,7 @@ class _SubscriptionGateScreenState extends State<SubscriptionGateScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('🔑 تفعيل الاشتراك الشهري', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.obsidian)),
+                  const Text('🔑 تفعيل الاشتراك الشهري', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.silverText)),
                   const SizedBox(height: 6),
                   Text('${doc['name'] ?? ''} • ${doc['phone'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
                   const SizedBox(height: 12),
@@ -272,7 +272,7 @@ class _SubscriptionGateScreenState extends State<SubscriptionGateScreen> {
                   ],
                   const SizedBox(height: 12),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFFE7CE98), padding: const EdgeInsets.symmetric(vertical: 13)),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8), padding: const EdgeInsets.symmetric(vertical: 13)),
                     onPressed: loading ? null : _activate,
                     child: Text(loading ? 'جاري التفعيل...' : 'تفعيل الكود الآن', style: const TextStyle(fontWeight: FontWeight.w900)),
                   ),

@@ -156,7 +156,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                             isBatch
                                 ? 'تطبيق إجراءات على ${sortedTeeth.length} أسنان (${sortedTeeth.map((t) => '#$t').join('، ')})'
                                 : 'السن #${sortedTeeth.first} — ${ToothAnatomy.of(sortedTeeth.first).label} ${ToothAnatomy.of(sortedTeeth.first).isUpper ? 'علوي' : 'سفلي'}',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.obsidian),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.silverText),
                           ),
                           if (!isBatch)
                             Text(
@@ -198,7 +198,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                   isBatch
                       ? 'اختر الإجراء (أو الإجراءات) لتطبيقه على جميع الأسنان المحددة:'
                       : 'اختر إجراءً واحداً أو عدة إجراءات:',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.obsidian),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.silverText),
                 ),
                 const SizedBox(height: 6),
                 Wrap(
@@ -207,10 +207,10 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                   children: allProcs.map((proc) {
                     final active = selectedKeys.contains(proc.key);
                     return FilterChip(
-                      label: Text(proc.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? const Color(0xFFE7CE98) : AppColors.obsidian)),
+                      label: Text(proc.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? const Color(0xFF38BDF8) : AppColors.obsidian)),
                       selected: active,
                       selectedColor: AppColors.obsidian,
-                      checkmarkColor: const Color(0xFFE7CE98),
+                      checkmarkColor: const Color(0xFF38BDF8),
                       backgroundColor: AppColors.ivory,
                       side: BorderSide(color: active ? AppColors.obsidian : AppColors.border),
                       onSelected: (val) {
@@ -262,7 +262,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.obsidian,
-                    foregroundColor: const Color(0xFFE7CE98),
+                    foregroundColor: const Color(0xFF38BDF8),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                   onPressed: selectedKeys.isEmpty
@@ -498,7 +498,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
           return Container(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF5EE),
+              color: const Color(0xFF18202B),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.border.withOpacity(0.7)),
             ),
@@ -512,7 +512,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAF5EE),
+            color: const Color(0xFF18202B),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border.withOpacity(0.7)),
           ),
@@ -582,7 +582,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                 const SizedBox(width: 4),
                 Text(
                   it.$2,
-                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.obsidian),
+                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.silverText),
                 ),
               ],
             ),
@@ -610,7 +610,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
         return Scaffold(
           appBar: AppBar(
             backgroundColor: AppColors.obsidian,
-            foregroundColor: const Color(0xFFE7CE98),
+            foregroundColor: const Color(0xFF38BDF8),
             title: Text(p['name'].toString(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             actions: [
               IconButton(
@@ -662,15 +662,15 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('المخطط السني (1 ← 32)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.obsidian)),
+                        const Text('المخطط السني (1 ← 32)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.silverText)),
                         FilterChip(
                           label: Text(
                             multiSelect ? 'إلغاء التحديد المتعدد' : 'تحديد عدة أسنان',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: multiSelect ? const Color(0xFFE7CE98) : AppColors.obsidian),
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: multiSelect ? const Color(0xFF38BDF8) : AppColors.obsidian),
                           ),
                           selected: multiSelect,
                           selectedColor: AppColors.obsidian,
-                          checkmarkColor: const Color(0xFFE7CE98),
+                          checkmarkColor: const Color(0xFF38BDF8),
                           backgroundColor: AppColors.ivory,
                           visualDensity: VisualDensity.compact,
                           onSelected: (v) {
@@ -739,7 +739,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.obsidian,
-                            foregroundColor: const Color(0xFFE7CE98),
+                            foregroundColor: const Color(0xFF38BDF8),
                             padding: const EdgeInsets.symmetric(vertical: 11),
                           ),
                           icon: const Icon(Icons.playlist_add_check, size: 18),
@@ -755,7 +755,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text('سجل الإجراءات العلاجية', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.obsidian)),
+              const Text('سجل الإجراءات العلاجية', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.silverText)),
               const SizedBox(height: 6),
               if (hist.isEmpty)
                 const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('اضغط على أي سن أعلاه أو فعّل التحديد المتعدد لتسجيل إجراء.', textAlign: TextAlign.center))),

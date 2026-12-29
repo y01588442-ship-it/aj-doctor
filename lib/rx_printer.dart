@@ -192,7 +192,7 @@ class RxPrinter {
             children: [
               Text(
                 'وصفة طبية — $clinic',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.obsidian),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.silverText),
               ),
               Text(
                 'المريض: $patName • التاريخ: $dateStr',
@@ -243,7 +243,7 @@ class RxPrinter {
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.obsidian,
-                        foregroundColor: const Color(0xFFE7CE98),
+                        foregroundColor: const Color(0xFF38BDF8),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const Icon(Icons.print, size: 18),

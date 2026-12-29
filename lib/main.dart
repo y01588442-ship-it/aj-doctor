@@ -175,7 +175,7 @@ class SuspendedGateScreen extends StatelessWidget {
                     Text(
                       'مرحباً ${doc['name'] ?? ''}، تم إيقاف هذا الحساب من قبل الإدارة ولا يمكن تجاوز هذه الشاشة.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 13, color: AppColors.obsidian, height: 1.5),
+                      style: const TextStyle(fontSize: 13, color: AppColors.silverText, height: 1.5),
                     ),
                     if (reason.isNotEmpty) ...[
                       const SizedBox(height: 10),
