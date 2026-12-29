@@ -15,7 +15,7 @@ class LuxuryDentalArch extends StatefulWidget {
   final List<ToothProcMeta> allProcedures;
   final Set<int> selectedTeeth;
   final bool multiSelect;
-  final List<String> Function(int n, Map<String, dynamic> teeth, List<dynamic> hist) resolveStatuses;
+  final List<String> Function(Map<String, dynamic> teeth, List<dynamic> hist, int n) resolveStatuses;
   final void Function(int n) onToothTap;
 
   const LuxuryDentalArch({
@@ -65,7 +65,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
     int treatedCount = 0;
     int multiCount = 0;
     for (int n = 1; n <= 32; n++) {
-      final sts = widget.resolveStatuses(n, widget.teeth, widget.history);
+      final sts = widget.resolveStatuses(widget.teeth, widget.history, n);
       if (sts.isEmpty) {
         healthyCount++;
       } else {
@@ -452,7 +452,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
       final tw = baseW * depthBoost;
       final th = baseH * depthBoost;
 
-      final sts = widget.resolveStatuses(n, widget.teeth, widget.history);
+      final sts = widget.resolveStatuses(widget.teeth, widget.history, n);
       final selected = widget.selectedTeeth.contains(n);
       final isExtracted = sts.contains('extract');
 
@@ -647,7 +647,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: nums.map((n) {
-        final sts = widget.resolveStatuses(n, widget.teeth, widget.history);
+        final sts = widget.resolveStatuses(widget.teeth, widget.history, n);
         final selected = widget.selectedTeeth.contains(n);
         return Expanded(
           child: Padding(
