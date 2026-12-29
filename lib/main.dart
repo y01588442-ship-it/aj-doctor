@@ -60,9 +60,57 @@ class AajClinicApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final baseTheme = ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.ivory,
-      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.obsidian, primary: AppColors.obsidian, secondary: AppColors.gold),
-      textTheme: GoogleFonts.tajawalTextTheme(),
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: AppColors.titaniumBg,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.iceCyan,
+        onPrimary: AppColors.titaniumBg,
+        secondary: Color(0xFF0EA5E9),
+        surface: AppColors.titaniumCard,
+        onSurface: AppColors.silverText,
+        error: AppColors.rose,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.titaniumBg,
+        foregroundColor: AppColors.silverText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.titaniumCard,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: AppColors.iceCyan.withOpacity(0.28)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF131923),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.titaniumBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.titaniumBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.iceCyan, width: 1.4),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.iceCyan,
+          foregroundColor: AppColors.titaniumBg,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      textTheme: GoogleFonts.tajawalTextTheme(ThemeData.dark().textTheme).apply(
+        bodyColor: AppColors.silverText,
+        displayColor: Colors.white,
+      ),
     );
     return MaterialApp(
       debugShowCheckedModeBanner: false,

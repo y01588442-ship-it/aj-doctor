@@ -12,6 +12,12 @@ class AppColors {
   static const muted = Color(0xFF64748B);      // رمادي معدني هادئ
   static const emerald = Color(0xFF10B981);    // أخضر زمردي للحالات السليمة
   static const rose = Color(0xFFF43F5E);       // وردي تنبيهي واضح
+  // توكنات التيتانيوم الليلي والأزرق الجليدي (Dark Titanium & Ice-Cyan Glass)
+  static const titaniumBg = Color(0xFF11151C);
+  static const titaniumCard = Color(0xFF18202B);
+  static const titaniumBorder = Color(0xFF2B3A4D);
+  static const iceCyan = Color(0xFF38BDF8);
+  static const silverText = Color(0xFFE2E8F0);
 }
 
 class AppConst {
