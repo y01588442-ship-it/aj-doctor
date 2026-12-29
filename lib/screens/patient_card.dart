@@ -207,7 +207,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                   children: allProcs.map((proc) {
                     final active = selectedKeys.contains(proc.key);
                     return FilterChip(
-                      label: Text(proc.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? const Color(0xFF38BDF8) : AppColors.obsidian)),
+                      label: Text(proc.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: active ? const Color(0xFF38BDF8) : AppColors.silverText)),
                       selected: active,
                       selectedColor: AppColors.obsidian,
                       checkmarkColor: const Color(0xFF38BDF8),
@@ -624,7 +624,7 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
             children: [
               Row(
                 children: [
-                  _kpi('المستحق', '${fmtNum(tot)} ل.س', AppColors.obsidian),
+                  _kpi('المستحق', '${fmtNum(tot)} ل.س', AppColors.iceCyan),
                   const SizedBox(width: 8),
                   _kpi('المدفوع', '${fmtNum(paid)} ل.س', AppColors.emerald),
                   const SizedBox(width: 8),
@@ -666,12 +666,13 @@ class _PatientCardScreenState extends State<PatientCardScreen> {
                         FilterChip(
                           label: Text(
                             multiSelect ? 'إلغاء التحديد المتعدد' : 'تحديد عدة أسنان',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: multiSelect ? const Color(0xFF38BDF8) : AppColors.obsidian),
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: multiSelect ? const Color(0xFF38BDF8) : AppColors.silverText),
                           ),
                           selected: multiSelect,
                           selectedColor: AppColors.obsidian,
                           checkmarkColor: const Color(0xFF38BDF8),
-                          backgroundColor: AppColors.ivory,
+                          backgroundColor: AppColors.obsidian,
+                          side: BorderSide(color: multiSelect ? AppColors.iceCyan : AppColors.border),
                           visualDensity: VisualDensity.compact,
                           onSelected: (v) {
                             setState(() {

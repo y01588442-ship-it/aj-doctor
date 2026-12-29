@@ -115,7 +115,7 @@ class _FinanceTabState extends State<_FinanceTab> {
             const SizedBox(width: 8),
             _statCard('الصادر', '${fmtNum(s.totalOut)} ل.س', AppColors.rose),
             const SizedBox(width: 8),
-            _statCard('الصافي', '${fmtNum(net)} ل.س', net >= 0 ? AppColors.obsidian : AppColors.rose),
+            _statCard('الصافي', '${fmtNum(net)} ل.س', net >= 0 ? AppColors.iceCyan : AppColors.rose),
           ],
         ),
         const SizedBox(height: 12),
@@ -561,7 +561,7 @@ class _DebtsTabState extends State<_DebtsTab> {
             _row('المبالغ الصادرة', '${fmtNum(s.totalOut)} ل.س جديدة', AppColors.rose),
             _row('ذمم المرضى المتبقية', '${fmtNum(s.totalDebts)} ل.س جديدة', AppColors.goldText),
             const Divider(),
-            _row('الرصيد الإجمالي الفعلي', '${fmtNum(net)} ل.س جديدة', AppColors.obsidian),
+            _row('الرصيد الإجمالي الفعلي', '${fmtNum(net)} ل.س جديدة', AppColors.iceCyan),
           ],
         ),
         actions: [
