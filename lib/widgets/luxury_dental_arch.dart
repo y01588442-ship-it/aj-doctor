@@ -5,7 +5,7 @@ import 'realistic_tooth.dart';
 
 /// مخطط الأسنان التشريحي ثلاثي الأبعاد التفاعلي (Matte Titanium & Ice-Cyan 3D Arch)
 /// - وضع «مجسّم 3D تفاعلي»: فك علوي وسفلي ثلاثي الأبعاد قابل للإمالة والتدوير باللمس (Matrix4 Perspective)
-///   مع تيجان أسنان منحوتة وإضاءة لمّاعة وهالات حالة متوهّجة.
+///   مع تيجان أسنان تشريحية منحوتة (أضراس/ضواحك/أنياب/قواطع) وإضاءة لمّاعة بدون أي قص على أي شاشة.
 /// - وضع «تقسيم مريح (8×4)»: شبكة مريحة لسرعة الضغط بيد واحدة على الجوال.
 class LuxuryDentalArch extends StatefulWidget {
   final List<int> upperNums;
@@ -37,7 +37,7 @@ class LuxuryDentalArch extends StatefulWidget {
 
 class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
   bool _is3DMode = true;
-  double _tiltX = 0.28; // زاوية ميلان 3D افتراضية فخمة
+  double _tiltX = 0.22; // ميلان 3D متوازن بدون قص
   double _tiltY = 0.0;
   double _zoom = 1.0;
 
@@ -48,11 +48,11 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
         _tiltY = 0.0;
         _zoom = 1.0;
       } else if (preset == 'iso') {
-        _tiltX = 0.34;
-        _tiltY = -0.14;
-        _zoom = 1.02;
+        _tiltX = 0.28;
+        _tiltY = -0.10;
+        _zoom = 1.0;
       } else if (preset == 'top') {
-        _tiltX = 0.52;
+        _tiltX = 0.44;
         _tiltY = 0.0;
         _zoom = 1.0;
       }
@@ -98,7 +98,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ترويسة المخطط ثلاثي الأبعاد
+          // ترويسة المخطط
           Container(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
             decoration: BoxDecoration(
@@ -137,7 +137,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                           ),
                           SizedBox(height: 1),
                           Text(
-                            'اسحب بإصبعك لتدوير الفك 3D • اضغط على أي سن لتعديله',
+                            'اسحب بإصبعك لتدوير الفك • اضغط على أي سن لتعديله',
                             style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10.2, fontWeight: FontWeight.w600),
                           ),
                         ],
@@ -146,7 +146,6 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                // مفتاح التبديل بين مجسّم 3D وتقسيم مريح
                 Container(
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
@@ -162,7 +161,6 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // شريط الإحصائيات السريعة
                 Row(
                   children: [
                     Expanded(child: _statChip('سليمة', '$healthyCount', const Color(0xFF10B981))),
@@ -235,11 +233,13 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
     );
   }
 
-  // ==================== 1) مجسّم 3D تفاعلي بزاوية منظور حقيقية ====================
+  // ==================== 1) مجسّم 3D تفاعلي متوازن بالكامل (بدون أي قص!) ====================
   Widget _buildInteractive3DArch() {
+    const double stageW = 320;
+    const double stageH = 290;
+
     return Column(
       children: [
-        // أزرار زوايا الكاميرا السريعة (3D Presets)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -249,31 +249,30 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _zoomIcon(Icons.remove, () => setState(() => _zoom = (_zoom - 0.12).clamp(0.85, 1.55))),
+                _zoomIcon(Icons.remove, () => setState(() => _zoom = (_zoom - 0.12).clamp(0.82, 1.45))),
                 const SizedBox(width: 4),
-                _zoomIcon(Icons.add, () => setState(() => _zoom = (_zoom + 0.12).clamp(0.85, 1.55))),
+                _zoomIcon(Icons.add, () => setState(() => _zoom = (_zoom + 0.12).clamp(0.82, 1.45))),
               ],
             ),
           ],
         ),
         const SizedBox(height: 8),
 
-        // مسرح العرض ثلاثي الأبعاد القابل للتدوير باللمس
         GestureDetector(
           onPanUpdate: (d) {
             setState(() {
-              _tiltY = (_tiltY + d.delta.dx * 0.0065).clamp(-0.65, 0.65);
-              _tiltX = (_tiltX - d.delta.dy * 0.0055).clamp(-0.35, 0.72);
+              _tiltY = (_tiltY + d.delta.dx * 0.006).clamp(-0.55, 0.55);
+              _tiltX = (_tiltX - d.delta.dy * 0.005).clamp(-0.30, 0.62);
             });
           },
           child: Container(
-            height: 350,
+            height: 336,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.45), width: 1.2),
               gradient: const RadialGradient(
-                center: Alignment(0, -0.05),
-                radius: 0.95,
+                center: Alignment(0, -0.02),
+                radius: 0.92,
                 colors: [
                   Color(0xFF172638),
                   Color(0xFF0D1522),
@@ -284,12 +283,9 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
-                // شبكة عمق هولوغرافية خفيفة في الخلفية
                 Positioned.fill(
                   child: CustomPaint(painter: _HoloStagePainter()),
                 ),
-
-                // شارات الاتجاه R / L الواضحة
                 const Positioned(
                   right: 10,
                   top: 10,
@@ -300,8 +296,6 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                   top: 10,
                   child: _SideBadge('L • يسار'),
                 ),
-
-                // تلميح زاوية الميلان
                 Positioned(
                   bottom: 8,
                   left: 0,
@@ -310,7 +304,7 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF08111B).withOpacity(0.75),
+                        color: const Color(0xFF08111B).withOpacity(0.78),
                         borderRadius: BorderRadius.circular(99),
                         border: Border.all(color: const Color(0xFF38BDF8).withOpacity(0.35)),
                       ),
@@ -329,49 +323,55 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                   ),
                 ),
 
-                // المجسّم ثلاثي الأبعاد (Matrix4 Perspective Transform)
-                Center(
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.00145)
-                      ..scale(_zoom)
-                      ..rotateX(_tiltX)
-                      ..rotateY(_tiltY),
-                    child: SizedBox(
-                      width: 332,
-                      height: 300,
-                      child: Stack(
-                        children: [
-                          // اللثة المنحوتة والظلال الثلاثية الأبعاد
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _Sculpted3DGumPainter(),
-                            ),
-                          ),
-                          // الأسنان العلوية (1 ← 16) على منحنى حدوة حصان 3D
-                          ..._buildHorseshoeTeeth(widget.upperNums, true, 332, 300),
-                          // الأسنان السفلية (32 ← 17) على منحنى حدوة حصان 3D
-                          ..._buildHorseshoeTeeth(widget.lowerNums, false, 332, 300),
-                          // خط المنتصف الجليدي المتوهّج
-                          Center(
-                            child: Container(
-                              width: 1.5,
-                              height: 110,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    const Color(0xFF38BDF8).withOpacity(0.55),
-                                    Colors.transparent,
-                                  ],
+                // Directionality LTR + FittedBox لضمان ظهور جميع الأسنان (1 ← 32) في المنتصف دون أي قص
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 26, 10, 28),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, 0.00125)
+                            ..scale(_zoom)
+                            ..rotateX(_tiltX)
+                            ..rotateY(_tiltY),
+                          child: SizedBox(
+                            width: stageW,
+                            height: stageH,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned.fill(
+                                  child: CustomPaint(
+                                    painter: _Sculpted3DGumPainter(),
+                                  ),
                                 ),
-                              ),
+                                ..._buildHorseshoeTeeth(widget.upperNums, true, stageW, stageH),
+                                ..._buildHorseshoeTeeth(widget.lowerNums, false, stageW, stageH),
+                                Center(
+                                  child: Container(
+                                    width: 1.4,
+                                    height: 92,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.transparent,
+                                          const Color(0xFF38BDF8).withOpacity(0.55),
+                                          Colors.transparent,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -423,32 +423,33 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
     );
   }
 
-  /// تموضع كل سن على منحنى حدوة حصان تشريحي حقيقي مع تدوير وإضاءة 3D
+  /// تموضع كل سن بتشريح حقيقي (أضراس، ضواحك، أنياب، قواطع) متمركز بالكامل داخل stageW × stageH
   List<Widget> _buildHorseshoeTeeth(List<int> nums, bool isUpper, double w, double h) {
     final widgets = <Widget>[];
     final cx = w / 2.0;
-    final cy = isUpper ? h * 0.44 : h * 0.56;
-    const rx = 142.0; // نصف القطر الأفقي للقوس
-    const ry = 104.0; // نصف القطر العمودي للقوس
+    final cy = isUpper ? h * 0.43 : h * 0.57;
+    const rx = 122.0;
+    const ry = 94.0;
     final count = nums.length;
 
     for (int i = 0; i < count; i++) {
       final n = nums[i];
-      // زاوية منتظمة على القوس (الأضراس بالخلف، القواطع بالأمام)
       final t = i / (count - 1); // 0 .. 1
       final angle = isUpper
-          ? math.pi * (0.95 - t * 0.90) // من اليسار للأعلى لليمين
-          : math.pi * (1.05 + t * 0.90); // من اليسار للأسفل لليمين
+          ? math.pi * (0.94 - t * 0.88)
+          : math.pi * (1.06 + t * 0.88);
 
       final x = cx + math.cos(angle) * rx;
       final y = cy - math.sin(angle) * ry;
 
-      // مقاس تشريحي: الأضراس أعرض، القواطع أنحف، والأمامية أقرب (تأثير عمق 3D)
-      final depthBoost = 0.88 + 0.24 * math.sin(t * math.pi);
+      final depthBoost = 0.90 + 0.20 * math.sin(t * math.pi);
       final isMolar = (n >= 1 && n <= 3) || (n >= 14 && n <= 19) || (n >= 30 && n <= 32);
       final isPremolar = (n == 4 || n == 5 || n == 12 || n == 13 || n == 20 || n == 21 || n == 28 || n == 29);
-      final baseW = isMolar ? 23.5 : (isPremolar ? 20.0 : 18.0);
-      final baseH = isMolar ? 26.0 : (isPremolar ? 24.0 : 23.0);
+      final isCanine = (n == 6 || n == 11 || n == 22 || n == 27);
+      final kind = isMolar ? 'molar' : (isPremolar ? 'premolar' : (isCanine ? 'canine' : 'incisor'));
+
+      final baseW = isMolar ? 23.0 : (isPremolar ? 19.5 : (isCanine ? 17.5 : 16.5));
+      final baseH = isMolar ? 25.0 : (isPremolar ? 22.5 : (isCanine ? 24.0 : 21.5));
       final tw = baseW * depthBoost;
       final th = baseH * depthBoost;
 
@@ -457,19 +458,11 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
       final isExtracted = sts.contains('extract');
 
       Color glowColor = const Color(0xFF38BDF8);
-      Color bodyTop = const Color(0xFFF8FAFC);
-      Color bodyBot = const Color(0xFF94A3B8);
       if (sts.isNotEmpty) {
-        final meta = _procMeta(sts.last);
-        glowColor = meta.stroke;
-        if (!isExtracted) {
-          bodyTop = Color.lerp(const Color(0xFFFFFFFF), meta.stroke, 0.28)!;
-          bodyBot = Color.lerp(const Color(0xFF64748B), meta.stroke, 0.65)!;
-        }
+        glowColor = _procMeta(sts.last).stroke;
       }
-      if (selected) glowColor = const Color(0xFF38BDF8);
+      if (selected) glowColor = const Color(0xFF7DD3FC);
 
-      // زاوية ميلان التاج باتجاه مركز الفك
       final rot = isUpper ? (0.5 - t) * 1.15 : (t - 0.5) * 1.15;
 
       widgets.add(
@@ -480,80 +473,31 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
             onTap: () => widget.onToothTap(n),
             child: Transform.rotate(
               angle: rot,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+              child: SizedBox(
                 width: tw,
                 height: th,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(isMolar ? 8 : 10),
-                  gradient: isExtracted
-                      ? LinearGradient(
-                          colors: [
-                            const Color(0xFF1E293B).withOpacity(0.55),
-                            const Color(0xFF0F172A).withOpacity(0.75),
-                          ],
-                        )
-                      : LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            bodyTop,
-                            Colors.white.withOpacity(0.92),
-                            bodyBot,
-                          ],
-                          stops: const [0.0, 0.35, 1.0],
-                        ),
-                  border: Border.all(
-                    color: selected
-                        ? const Color(0xFF7DD3FC)
-                        : (sts.isNotEmpty ? glowColor : const Color(0xFF38BDF8).withOpacity(0.45)),
-                    width: selected ? 2.2 : (sts.isNotEmpty ? 1.7 : 0.9),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (selected || sts.isNotEmpty ? glowColor : const Color(0xFF0284C7))
-                          .withOpacity(selected ? 0.85 : (sts.isNotEmpty ? 0.58 : 0.25)),
-                      blurRadius: selected ? 12 : (sts.isNotEmpty ? 8 : 5),
-                      offset: const Offset(0, 3),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.55),
-                      blurRadius: 4,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // لمعة المينا ثلاثية الأبعاد (Specular Highlight)
-                    if (!isExtracted)
-                      Positioned(
-                        top: 2,
-                        left: 3,
-                        right: 3,
-                        height: th * 0.34,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withOpacity(0.85),
-                                Colors.white.withOpacity(0.05),
-                              ],
-                            ),
-                          ),
+                    // رسم تاج السن التشريحي ثلاثي الأبعاد
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _SculptedToothPainter(
+                          kind: kind,
+                          glowColor: glowColor,
+                          hasStatus: sts.isNotEmpty,
+                          selected: selected,
+                          isExtracted: isExtracted,
                         ),
                       ),
-                    // رقم السن
+                    ),
+                    // رقم السن بوضوح
                     Text(
                       '$n',
                       style: TextStyle(
-                        fontSize: tw < 19 ? 8.0 : 9.0,
+                        fontSize: tw < 18.5 ? 7.6 : 8.6,
                         fontWeight: FontWeight.w900,
-                        color: isExtracted ? const Color(0xFF64748B) : const Color(0xFF0F172A),
+                        color: isExtracted ? const Color(0xFF64748B) : const Color(0xFF0A1420),
                         decoration: isExtracted ? TextDecoration.lineThrough : null,
                       ),
                     ),
@@ -563,8 +507,8 @@ class _LuxuryDentalArchState extends State<LuxuryDentalArch> {
                         top: 1,
                         right: 1,
                         child: Container(
-                          width: 6,
-                          height: 6,
+                          width: 5.5,
+                          height: 5.5,
                           decoration: BoxDecoration(
                             color: const Color(0xFFF59E0B),
                             shape: BoxShape.circle,
@@ -688,7 +632,141 @@ class _SideBadge extends StatelessWidget {
   }
 }
 
-/// خلفية المسرح الهولوغرافي ثلاثي الأبعاد (حلقات عمق وتوهّج جليدي)
+/// رسّام تاج السن التشريحي ثلاثي الأبعاد (أضراس بـ 4 شرفات، ضواحك بـ شرفتين، ناب مدبب، قاطع مسطّح)
+class _SculptedToothPainter extends CustomPainter {
+  final String kind;
+  final Color glowColor;
+  final bool hasStatus;
+  final bool selected;
+  final bool isExtracted;
+
+  _SculptedToothPainter({
+    required this.kind,
+    required this.glowColor,
+    required this.hasStatus,
+    required this.selected,
+    required this.isExtracted,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path();
+
+    if (kind == 'molar') {
+      // ضرس رباعي الشرفات
+      path.moveTo(w * 0.20, h * 0.08);
+      path.quadraticBezierTo(w * 0.35, 0, w * 0.50, h * 0.10);
+      path.quadraticBezierTo(w * 0.65, 0, w * 0.80, h * 0.08);
+      path.quadraticBezierTo(w, h * 0.22, w * 0.94, h * 0.50);
+      path.quadraticBezierTo(w, h * 0.78, w * 0.80, h * 0.92);
+      path.quadraticBezierTo(w * 0.65, h, w * 0.50, h * 0.90);
+      path.quadraticBezierTo(w * 0.35, h, w * 0.20, h * 0.92);
+      path.quadraticBezierTo(0, h * 0.78, w * 0.06, h * 0.50);
+      path.quadraticBezierTo(0, h * 0.22, w * 0.20, h * 0.08);
+      path.close();
+    } else if (kind == 'premolar') {
+      // ضاحك ثنائي الشرفات بيضاوي
+      path.moveTo(w * 0.50, h * 0.03);
+      path.quadraticBezierTo(w * 0.96, h * 0.12, w * 0.94, h * 0.50);
+      path.quadraticBezierTo(w * 0.96, h * 0.88, w * 0.50, h * 0.97);
+      path.quadraticBezierTo(w * 0.04, h * 0.88, w * 0.06, h * 0.50);
+      path.quadraticBezierTo(w * 0.04, h * 0.12, w * 0.50, h * 0.03);
+      path.close();
+    } else if (kind == 'canine') {
+      // ناب مدبب تشريحي
+      path.moveTo(w * 0.50, h * 0.01);
+      path.quadraticBezierTo(w * 0.96, h * 0.26, w * 0.88, h * 0.68);
+      path.quadraticBezierTo(w * 0.72, h * 0.98, w * 0.50, h * 0.96);
+      path.quadraticBezierTo(w * 0.28, h * 0.98, w * 0.12, h * 0.68);
+      path.quadraticBezierTo(w * 0.04, h * 0.26, w * 0.50, h * 0.01);
+      path.close();
+    } else {
+      // قاطع أمامي أنيق
+      path.moveTo(w * 0.14, h * 0.06);
+      path.quadraticBezierTo(w * 0.50, 0, w * 0.86, h * 0.06);
+      path.quadraticBezierTo(w * 0.96, h * 0.45, w * 0.82, h * 0.88);
+      path.quadraticBezierTo(w * 0.50, h, w * 0.18, h * 0.88);
+      path.quadraticBezierTo(w * 0.04, h * 0.45, w * 0.14, h * 0.06);
+      path.close();
+    }
+
+    // هالة خارجية ناعمة
+    final auraPaint = Paint()
+      ..color = (selected || hasStatus ? glowColor : const Color(0xFF0284C7))
+          .withOpacity(selected ? 0.75 : (hasStatus ? 0.55 : 0.22))
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, selected ? 5 : 3);
+    canvas.drawPath(path, auraPaint);
+
+    // تظليل المينا ثلاثي الأبعاد
+    final rect = Rect.fromLTWH(0, 0, w, h);
+    final fillPaint = Paint()
+      ..shader = (isExtracted
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF1E293B).withOpacity(0.55),
+                    const Color(0xFF0F172A).withOpacity(0.75),
+                  ],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: hasStatus
+                      ? [
+                          Color.lerp(const Color(0xFFFFFFFF), glowColor, 0.20)!,
+                          Color.lerp(const Color(0xFFE2E8F0), glowColor, 0.35)!,
+                          Color.lerp(const Color(0xFF64748B), glowColor, 0.65)!,
+                        ]
+                      : const [
+                          Color(0xFFFFFFFF),
+                          Color(0xFFDCE7F2),
+                          Color(0xFF8AA1B8),
+                        ],
+                  stops: const [0.0, 0.45, 1.0],
+                ))
+          .createShader(rect);
+    canvas.drawPath(path, fillPaint);
+
+    // شقوق سطح الضرس/الضاحك لإعطاء عمق تشريحي
+    if (!isExtracted && (kind == 'molar' || kind == 'premolar')) {
+      final groovePaint = Paint()
+        ..color = const Color(0xFF334155).withOpacity(0.26)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.85;
+      canvas.drawLine(Offset(w * 0.28, h * 0.50), Offset(w * 0.72, h * 0.50), groovePaint);
+      if (kind == 'molar') {
+        canvas.drawLine(Offset(w * 0.50, h * 0.26), Offset(w * 0.50, h * 0.74), groovePaint);
+      }
+    }
+
+    // لمعة ضوء عليا (Specular)
+    if (!isExtracted) {
+      final sheenPaint = Paint()
+        ..color = Colors.white.withOpacity(0.58)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
+      canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.36, h * 0.28), width: w * 0.34, height: h * 0.18), sheenPaint);
+    }
+
+    // حافة معدنية مضيئة
+    final borderPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = selected ? 2.0 : (hasStatus ? 1.55 : 0.9)
+      ..color = selected ? const Color(0xFF7DD3FC) : (hasStatus ? glowColor : const Color(0xFF38BDF8).withOpacity(0.55));
+    canvas.drawPath(path, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SculptedToothPainter oldDelegate) =>
+      oldDelegate.glowColor != glowColor ||
+      oldDelegate.hasStatus != hasStatus ||
+      oldDelegate.selected != selected ||
+      oldDelegate.isExtracted != isExtracted;
+}
+
+/// خلفية المسرح الهولوغرافي ثلاثي الأبعاد
 class _HoloStagePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -700,11 +778,10 @@ class _HoloStagePainter extends CustomPainter {
       ..strokeWidth = 0.8
       ..color = const Color(0xFF38BDF8).withOpacity(0.11);
 
-    for (final r in [75.0, 120.0, 165.0]) {
-      canvas.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: r * 2.1, height: r * 1.45), ringPaint);
+    for (final r in [70.0, 112.0, 152.0]) {
+      canvas.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: r * 2.05, height: r * 1.45), ringPaint);
     }
 
-    // محاور خفيفة جداً تعطي إحساس العمق الهندسي
     final axisPaint = Paint()
       ..color = const Color(0xFF38BDF8).withOpacity(0.08)
       ..strokeWidth = 0.8;
@@ -721,62 +798,60 @@ class _Sculpted3DGumPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
-    final cyUpper = size.height * 0.44;
-    final cyLower = size.height * 0.56;
-    const rx = 142.0;
-    const ry = 104.0;
+    final cyUpper = size.height * 0.43;
+    final cyLower = size.height * 0.57;
+    const rx = 122.0;
+    const ry = 94.0;
 
-    // 1. قوس اللثة العلوي (Maxilla 3D Arc)
     final upperArcRect = Rect.fromCenter(center: Offset(cx, cyUpper), width: rx * 2, height: ry * 2);
     final upperShadow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 36
+      ..strokeWidth = 34
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFF000000).withOpacity(0.45);
-    canvas.drawArc(upperArcRect.shift(const Offset(0, 8)), math.pi * 1.05, math.pi * 0.90, false, upperShadow);
+    canvas.drawArc(upperArcRect.shift(const Offset(0, 7)), math.pi * 1.06, math.pi * 0.88, false, upperShadow);
 
     final upperGum = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 30
+      ..strokeWidth = 28
       ..strokeCap = StrokeCap.round
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [Color(0xFF28425E), Color(0xFF1B2B40), Color(0xFF472534)],
       ).createShader(upperArcRect);
-    canvas.drawArc(upperArcRect, math.pi * 1.05, math.pi * 0.90, false, upperGum);
+    canvas.drawArc(upperArcRect, math.pi * 1.06, math.pi * 0.88, false, upperGum);
 
     final upperRim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = const Color(0xFF38BDF8).withOpacity(0.55);
-    canvas.drawArc(upperArcRect, math.pi * 1.05, math.pi * 0.90, false, upperRim);
+      ..color = const Color(0xFF38BDF8).withOpacity(0.60);
+    canvas.drawArc(upperArcRect, math.pi * 1.06, math.pi * 0.88, false, upperRim);
 
-    // 2. قوس اللثة السفلي (Mandible 3D Arc)
     final lowerArcRect = Rect.fromCenter(center: Offset(cx, cyLower), width: rx * 2, height: ry * 2);
     final lowerShadow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 36
+      ..strokeWidth = 34
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFF000000).withOpacity(0.45);
-    canvas.drawArc(lowerArcRect.shift(const Offset(0, 8)), math.pi * 0.05, math.pi * 0.90, false, lowerShadow);
+    canvas.drawArc(lowerArcRect.shift(const Offset(0, 7)), math.pi * 0.06, math.pi * 0.88, false, lowerShadow);
 
     final lowerGum = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 30
+      ..strokeWidth = 28
       ..strokeCap = StrokeCap.round
       ..shader = const LinearGradient(
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: [Color(0xFF28425E), Color(0xFF1B2B40), Color(0xFF472534)],
       ).createShader(lowerArcRect);
-    canvas.drawArc(lowerArcRect, math.pi * 0.05, math.pi * 0.90, false, lowerGum);
+    canvas.drawArc(lowerArcRect, math.pi * 0.06, math.pi * 0.88, false, lowerGum);
 
     final lowerRim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = const Color(0xFF38BDF8).withOpacity(0.55);
-    canvas.drawArc(lowerArcRect, math.pi * 0.05, math.pi * 0.90, false, lowerRim);
+      ..color = const Color(0xFF38BDF8).withOpacity(0.60);
+    canvas.drawArc(lowerArcRect, math.pi * 0.06, math.pi * 0.88, false, lowerRim);
   }
 
   @override
