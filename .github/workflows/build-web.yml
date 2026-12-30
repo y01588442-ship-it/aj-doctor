@@ -12,17 +12,20 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Build Web PWA (iPhone & Laptop)
+      - name: Build Web PWA (Local CanvasKit — No VPN Needed)
         run: |
           flutter config --enable-web
           flutter create --org com.yahyanashab --project-name smilecare --platforms=web .
           flutter pub get
-          flutter build web --release --base-href "/aj-doctor/app/"
-          mkdir -p pages_out/app
+          flutter build web --release --base-href "/aj-doctor/app/" --no-web-resources-cdn
+          mkdir -p pages_out/app pages_out/assets
           cp -r build/web/* pages_out/app/
+          [ -f assets/icon.png ] && cp -f assets/icon.png pages_out/assets/icon.png || true
           for f in booking.html privacy-policy.html delete-account.html version.json; do
             [ -f "$f" ] && cp -f "$f" "pages_out/$f"
           done
+          touch pages_out/.nojekyll
+          printf '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/"><title>عَاج</title></head><body><a href="app/">فتح تطبيق عَاج</a> | <a href="booking.html">حجز موعد</a></body></html>\n' > pages_out/index.html
           cd build/web && zip -r "../../aaj-clinic-web-pwa.zip" .
       - uses: actions/upload-artifact@v4
         with:
