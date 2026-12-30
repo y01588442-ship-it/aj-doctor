@@ -18,6 +18,8 @@ jobs:
           flutter pub get
       - name: Build Windows Release (.exe)
         shell: pwsh
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
         run: |
           flutter build windows --release
           Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "aaj-clinic-windows-portable.zip" -Force
@@ -30,8 +32,8 @@ jobs:
           $iss = @(
             '[Setup]'
             'AppName=Aaj Clinic'
-            'AppVersion=2.0.0'
-            'AppPublisher=Yahya Nashab'
+            'AppVersion=2.1.5'
+            'AppPublisher=Aaj Clinic'
             'DefaultDirName={autopf}\AajClinic'
             'DefaultGroupName=Aaj Clinic'
             'OutputDir=out_setup'
