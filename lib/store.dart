@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -172,17 +173,55 @@ class ClinicStore extends ChangeNotifier {
   }
 
   // ===== AUTH =====
+  String _aajAuthErr(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'invalid-email':
+        return 'صيغة البريد الإلكتروني غير صحيحة.';
+      case 'email-already-in-use':
+        return 'هذا البريد الإلكتروني مسجّل مسبقاً — يرجى تسجيل الدخول.';
+      case 'weak-password':
+        return 'كلمة المرور ضعيفة (استخدم 6 أحرف أو أرقام على الأقل).';
+      case 'user-not-found':
+        return 'لم يتم العثور على حساب بهذا البريد الإلكتروني.';
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+      case 'network-request-failed':
+        return 'تحقق من اتصال الإنترنت ثم أعد المحاولة.';
+      default:
+        return e.message ?? 'تعذّرت المصادقة حالياً.';
+    }
+  }
+
+  Future<String?> sendDoctorResetEmail(String email) async {
+    final clean = email.trim().toLowerCase();
+    if (!clean.contains('@')) return 'يرجى إدخال بريد إلكتروني صحيح.';
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: clean);
+      return 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.';
+    } on FirebaseAuthException catch (e) {
+      return _aajAuthErr(e);
+    } catch (_) {
+      return 'تعذّر إرسال الرابط حالياً.';
+    }
+  }
+
   Future<String?> registerDoctor({
     required String name,
     required String clinic,
+    required String email,
     required String phone,
     required String password,
   }) async {
     final nameErr = validateRealSyrianTripleName(name);
     if (nameErr != null) return nameErr;
+    final cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.contains('@') || !cleanEmail.contains('.')) {
+      return 'يرجى إدخال بريد إلكتروني صحيح.';
+    }
     final cleanPhone = normDigits(phone);
     if (!reSyPhone.hasMatch(cleanPhone)) return 'يرجى إدخال رقم هاتف سوري من 10 أرقام يبدأ بـ 09.';
-    if (!RegExp(r'^\d{6,}$').hasMatch(password)) return 'كلمة المرور يجب أن تكون أرقاماً فقط (6 أرقام على الأقل).';
+    if (password.trim().length < 6) return 'كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.';
     if (!firebaseReady || _db == null) return 'يلزم الاتصال بالإنترنت لإنشاء الحساب.';
 
     final snap = await _db!.collection('smilecare_doctors').get();
@@ -196,13 +235,27 @@ class ClinicStore extends ChangeNotifier {
       }
     }
 
-    final id = 'doc_${DateTime.now().millisecondsSinceEpoch}';
+    String authUid;
+    try {
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: cleanEmail,
+        password: password.trim(),
+      );
+      authUid = cred.user?.uid ?? 'doc_${DateTime.now().millisecondsSinceEpoch}';
+    } on FirebaseAuthException catch (e) {
+      return _aajAuthErr(e);
+    } catch (_) {
+      return 'تعذّر إنشاء الحساب حالياً — تحقق من الإنترنت.';
+    }
+
+    final id = authUid;
     final obj = <String, dynamic>{
       'id': id,
+      'uid': authUid,
+      'email': cleanEmail,
       'name': name.trim(),
       'clinic': clinic.trim().isEmpty ? 'عيادة عَاج' : clinic.trim(),
       'phone': cleanPhone,
-      'password': password,
       'activeDeviceId': deviceId,
       'subscriptionExpiresAt': 0,
       'disabled': false,
@@ -219,10 +272,46 @@ class ClinicStore extends ChangeNotifier {
   }
 
   Future<String?> loginDoctor({required String phone, required String password}) async {
-    final cleanPhone = normDigits(phone);
-    if (!reSyPhone.hasMatch(cleanPhone)) return 'أدخل رقم هاتف سوري صحيح من 10 أرقام يبدأ بـ 09.';
-    if (!RegExp(r'^\d{6,}$').hasMatch(password)) return 'كلمة المرور يجب أن تتكوّن من 6 أرقام على الأقل.';
+    final raw = phone.trim();
     if (!firebaseReady || _db == null) return 'يلزم الاتصال بالإنترنت لتسجيل الدخول.';
+    if (password.trim().length < 6) return 'كلمة المرور يجب أن تتكوّن من 6 أحرف أو أرقام على الأقل.';
+    // دخول رسمي عبر Firebase Auth إذا أدخل الطبيب بريده الإلكتروني
+    if (raw.contains('@')) {
+      try {
+        final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: raw.toLowerCase(),
+          password: password.trim(),
+        );
+        final uid = cred.user?.uid ?? '';
+        DocumentSnapshot<Map<String, dynamic>> doc = await _db!.collection('smilecare_doctors').doc(uid).get();
+        if (!doc.exists) {
+          final byEmail = await _db!.collection('smilecare_doctors').where('email', isEqualTo: raw.toLowerCase()).limit(1).get();
+          if (byEmail.docs.isEmpty) return 'لم يُعثر على ملف عيادة مرتبط بهذا البريد.';
+          doc = byEmail.docs.first;
+        }
+        final data = Map<String, dynamic>.from(doc.data()!);
+        data['id'] = doc.id;
+        if (data['disabled'] == true) return 'هذا الحساب معطّل من الإدارة.';
+        final activeDev = (data['activeDeviceId'] ?? '').toString();
+        if (activeDev.isNotEmpty && activeDev != deviceId) {
+          return 'هذا الحساب مربوط بجهاز آخر. اطلب من الإدارة فك الجهاز عبر واتساب.';
+        }
+        data['activeDeviceId'] = deviceId;
+        await _db!.collection('smilecare_doctors').doc(data['id']).update({'activeDeviceId': deviceId});
+        currentDoc = data;
+        await _prefs?.setString('aaj_session', jsonEncode(data));
+        await _loadDoctorLocalData();
+        _startListeners();
+        notifyListeners();
+        return null;
+      } on FirebaseAuthException catch (e) {
+        return _aajAuthErr(e);
+      } catch (_) {
+        return 'تعذّر تسجيل الدخول حالياً.';
+      }
+    }
+    final cleanPhone = normDigits(raw);
+    if (!reSyPhone.hasMatch(cleanPhone)) return 'أدخل بريدك الإلكتروني أو رقم هاتف سوري يبدأ بـ 09.';
 
     final q = await _db!.collection('smilecare_doctors').where('phone', isEqualTo: cleanPhone).get();
     if (q.docs.isEmpty) return 'لم يتم العثور على حساب بهذا الرقم.';

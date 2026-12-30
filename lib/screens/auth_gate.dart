@@ -20,6 +20,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
 
   final _nameCtrl = TextEditingController();
   final _clinicCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
@@ -33,6 +34,7 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
       err = await widget.store.registerDoctor(
         name: _nameCtrl.text,
         clinic: _clinicCtrl.text,
+        email: _emailCtrl.text,
         phone: _phoneCtrl.text,
         password: _passCtrl.text,
       );
@@ -126,6 +128,17 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                         TextField(
                           controller: _clinicCtrl,
                           decoration: _dec('اسم العيادة (اختياري)', Icons.local_hospital_outlined),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (isRegister) ...[
+                        TextField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'البريد الإلكتروني الرسمي',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
                         ),
                         const SizedBox(height: 10),
                       ],
