@@ -51,10 +51,65 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
     });
   }
 
-  Future<void> _openForgotWa() async {
-    final ph = normDigits(_phoneCtrl.text);
-    final text = 'مرحباً، نسيت كلمة المرور لحسابي في تطبيق عَاج لإدارة العيادة.${ph.isNotEmpty ? ' رقم هاتفي: $ph' : ''}';
-    await launchUrl(Uri.parse(waUrl(AppConst.designerWa, text)), mode: LaunchMode.externalApplication);
+  Future<void> _openForgotEmailDialog() async {
+    final initial = _phoneCtrl.text.trim();
+    final emailCtrl = TextEditingController(text: initial.contains('@') ? initial : '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('استعادة كلمة المرور عبر البريد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'أدخل بريدك الإلكتروني المسجّل في عَاج، وسيصلك رابط مباشر لإعادة تعيين كلمة المرور فوراً (تفقّد البريد الوارد أو الرسائل غير المرغوب فيها Spam).',
+                style: TextStyle(fontSize: 12, height: 1.45),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'البريد الإلكتروني',
+                  prefixIcon: Icon(Icons.email_rounded),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.obsidian, foregroundColor: const Color(0xFF38BDF8)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('إرسال رابط الاستعادة'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) {
+      final email = emailCtrl.text.trim();
+      if (!email.contains('@')) {
+        if (mounted) {
+          setState(() {
+            msg = 'يرجى إدخال بريد إلكتروني صحيح.';
+            msgOk = false;
+          });
+        }
+      } else {
+        final err = await widget.store.sendDoctorResetEmail(email);
+        if (mounted) {
+          setState(() {
+            msg = err ?? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني بنجاح.';
+            msgOk = err == null;
+          });
+        }
+      }
+    }
+    emailCtrl.dispose();
   }
 
   @override
@@ -186,8 +241,8 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
                       ),
                       if (!isRegister)
                         TextButton(
-                          onPressed: _openForgotWa,
-                          child: const Text('نسيت كلمة المرور؟ تواصل عبر واتساب', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.emerald)),
+                          onPressed: _openForgotEmailDialog,
+                          child: const Text('نسيت كلمة المرور؟ استعادة عبر الإيميل', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.emerald)),
                         ),
                       TextButton(
                         onPressed: () => launchUrl(Uri.parse(AppConst.privacyUrl), mode: LaunchMode.externalApplication),

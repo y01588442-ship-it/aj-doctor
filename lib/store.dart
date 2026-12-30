@@ -224,16 +224,19 @@ class ClinicStore extends ChangeNotifier {
     if (password.trim().length < 6) return 'كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.';
     if (!firebaseReady || _db == null) return 'يلزم الاتصال بالإنترنت لإنشاء الحساب.';
 
-    final snap = await _db!.collection('smilecare_doctors').get();
-    for (final d in snap.docs) {
-      final m = d.data();
-      if (normDigits((m['phone'] ?? '').toString()) == cleanPhone) {
+    // فحص سريع بالاستعلام المباشر (متوازي) بدلاً من تحميل كل جدول الأطباء
+    try {
+      final checks = await Future.wait([
+        _db!.collection('smilecare_doctors').where('phone', isEqualTo: cleanPhone).limit(1).get(),
+        _db!.collection('smilecare_doctors').where('name', isEqualTo: name.trim()).limit(1).get(),
+      ]).timeout(const Duration(seconds: 7));
+      if (checks[0].docs.isNotEmpty) {
         return 'رقم الهاتف مسجّل مسبقاً، يرجى تسجيل الدخول.';
       }
-      if ((m['name'] ?? '').toString().trim() == name.trim()) {
+      if (checks[1].docs.isNotEmpty) {
         return 'هذا الاسم الثلاثي مسجّل مسبقاً، يرجى عدم تكرار الاسم.';
       }
-    }
+    } catch (_) {}
 
     String authUid;
     try {
@@ -264,8 +267,8 @@ class ClinicStore extends ChangeNotifier {
     await _db!.collection('smilecare_doctors').doc(id).set(obj);
     currentDoc = obj;
     await _prefs?.setString('aaj_session', jsonEncode(obj));
-    await _loadDoctorLocalData();
-    await _pullCloudData();
+    // حساب جديد لا يملك بيانات سحابية سابقة — افتح التطبيق فوراً دون انتظار السحب
+    _loadDoctorLocalData();
     _startListeners();
     notifyListeners();
     return null;

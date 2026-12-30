@@ -1,7 +1,7 @@
 name: aaj_clinic
 description: "عَاج — نظام إدارة عيادة الأسنان (Flutter)"
 publish_to: "none"
-version: 2.1.0+2
+version: 2.1.2+4
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
