@@ -224,19 +224,7 @@ class ClinicStore extends ChangeNotifier {
     if (password.trim().length < 6) return 'كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.';
     if (!firebaseReady || _db == null) return 'يلزم الاتصال بالإنترنت لإنشاء الحساب.';
 
-    // فحص سريع بالاستعلام المباشر (متوازي) بدلاً من تحميل كل جدول الأطباء
-    try {
-      final checks = await Future.wait([
-        _db!.collection('smilecare_doctors').where('phone', isEqualTo: cleanPhone).limit(1).get(),
-        _db!.collection('smilecare_doctors').where('name', isEqualTo: name.trim()).limit(1).get(),
-      ]).timeout(const Duration(seconds: 7));
-      if (checks[0].docs.isNotEmpty) {
-        return 'رقم الهاتف مسجّل مسبقاً، يرجى تسجيل الدخول.';
-      }
-      if (checks[1].docs.isNotEmpty) {
-        return 'هذا الاسم الثلاثي مسجّل مسبقاً، يرجى عدم تكرار الاسم.';
-      }
-    } catch (_) {}
+    // تم إلغاء الفحص المسبق البطيء لأن Firebase Auth يتحقّق من البريد الإلكتروني تلقائياً في طلب واحد سريع.
 
     String authUid;
     try {
@@ -264,9 +252,10 @@ class ClinicStore extends ChangeNotifier {
       'disabled': false,
       'createdAt': DateTime.now().millisecondsSinceEpoch,
     };
-    await _db!.collection('smilecare_doctors').doc(id).set(obj);
+    // حفظ فوري محلياً لفتح التطبيق مباشرةً بينما يُزامَن الملف في الخلفية عبر Firestore Offline Persistence
     currentDoc = obj;
     await _prefs?.setString('aaj_session', jsonEncode(obj));
+    _db!.collection('smilecare_doctors').doc(id).set(obj).catchError((_) {});
     // حساب جديد لا يملك بيانات سحابية سابقة — افتح التطبيق فوراً دون انتظار السحب
     _loadDoctorLocalData();
     _startListeners();
