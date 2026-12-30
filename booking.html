@@ -64,12 +64,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyAejC-nRtGLJwRxlr7lGMOiL6Zn8ux1MC0",
-      authDomain: "yahyasapp-523e4.firebaseapp.com",
-      projectId: "yahyasapp-523e4",
-      storageBucket: "yahyasapp-523e4.firebasestorage.app",
-      messagingSenderId: "423919613171",
-      appId: "1:423919613171:web:4a02c9a24e3b52dddcb386"
+      apiKey: "AIzaSyBBh3S-OifCLLlcWoD-W5IEq48EsVDLNiI",
+      authDomain: "aaaj-d58be.firebaseapp.com",
+      projectId: "aaaj-d58be",
+      storageBucket: "aaaj-d58be.firebasestorage.app",
+      messagingSenderId: "771894630545",
+      appId: "1:771894630545:android:902e547bd10be764aa4730"
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
@@ -159,7 +159,7 @@
           status: 'pending',
           createdAt: Date.now()
         });
-        fetch('https://maktabati-push.y01588442.workers.dev/aaj-booking', {
+        fetch('https://aaj-push.y01588442.workers.dev/aaj-booking', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ docId, name, date, time })

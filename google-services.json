@@ -1,32 +1,14 @@
 {
   "project_info": {
-    "project_number": "644479134108",
-    "project_id": "nurs-study",
-    "storage_bucket": "nurs-study.firebasestorage.app"
+    "project_number": "771894630545",
+    "firebase_url": "https://aaaj-d58be-default-rtdb.firebaseio.com",
+    "project_id": "aaaj-d58be",
+    "storage_bucket": "aaaj-d58be.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:644479134108:android:0f39456e084e440cfd8059",
-        "android_client_info": {
-          "package_name": "com.yahyanashab.nursingstudents"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAnZPOlufhbHu0logCvAVA5l6UwFgQG1rQ"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:644479134108:android:2b68e624f2d1c091fd8059",
+        "mobilesdk_app_id": "1:771894630545:android:902e547bd10be764aa4730",
         "android_client_info": {
           "package_name": "com.yahyanashab.smilecare"
         }
@@ -34,7 +16,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAnZPOlufhbHu0logCvAVA5l6UwFgQG1rQ"
+          "current_key": "AIzaSyBBh3S-OifCLLlcWoD-W5IEq48EsVDLNiI"
         }
       ],
       "services": {

@@ -1,28 +1,53 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "p7GRljwgRhbfznEfLQdyTpJn14k1";
+    }
+
     match /smilecare_doctors/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if request.auth != null || isAdmin();
+      allow update: if isAdmin() || request.auth != null;
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == docId);
+
+      match /clinic_data/{key} {
+        allow read, write: if isAdmin() || request.auth != null;
+      }
+
       match /booking_requests/{reqId} {
         allow create: if true;
-        allow read, update, delete: if true;
-      }
-      match /clinic_data/{key} {
-        allow read, write: if true;
+        allow read, update, delete: if isAdmin() || request.auth != null;
       }
     }
+
     match /{path=**}/booking_requests/{reqId} {
-      allow read, create, update, delete: if true;
+      allow read: if isAdmin();
     }
+
+    match /smilecare_codes/{codeId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.auth != null &&
+        resource.data.disabled != true &&
+        (
+          resource.data.usedBy == null ||
+          resource.data.usedBy == "" ||
+          resource.data.usedBy == request.resource.data.usedBy
+        )
+      );
+    }
+
     match /smilecare_public_bookings/{docId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if isAdmin() || request.auth != null;
     }
+
     match /smilecare_app_config/{docId} {
-      allow read, write: if true;
-    }
-    match /smilecare_codes/{codeId} {
-      allow read, write, delete: if true;
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }

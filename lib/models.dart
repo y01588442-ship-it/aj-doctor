@@ -28,12 +28,12 @@ class AppConst {
   static const bookingBaseUrl = 'https://y01588442-ship-it.github.io/aj-doctor/booking.html';
   static const privacyUrl = 'https://y01588442-ship-it.github.io/aj-doctor/privacy-policy.html';
 
-  static const firebaseApiKey = 'AIzaSyAejC-nRtGLJwRxlr7lGMOiL6Zn8ux1MC0';
-  static const firebaseAuthDomain = 'yahyasapp-523e4.firebaseapp.com';
-  static const firebaseProjectId = 'yahyasapp-523e4';
-  static const firebaseStorageBucket = 'yahyasapp-523e4.firebasestorage.app';
-  static const firebaseSenderId = '423919613171';
-  static const firebaseAppId = '1:423919613171:web:4a02c9a24e3b52dddcb386';
+  static const firebaseApiKey = 'AIzaSyBBh3S-OifCLLlcWoD-W5IEq48EsVDLNiI';
+  static const firebaseAuthDomain = 'aaaj-d58be.firebaseapp.com';
+  static const firebaseProjectId = 'aaaj-d58be';
+  static const firebaseStorageBucket = 'aaaj-d58be.firebasestorage.app';
+  static const firebaseSenderId = '771894630545';
+  static const firebaseAppId = '1:771894630545:android:902e547bd10be764aa4730';
 }
 
 class ToothProcMeta {

@@ -21,28 +21,25 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    try {
-      await Firebase.initializeApp();
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    } catch (_) {}
-  }
-
   bool fbReady = false;
   FirebaseFirestore? dataDb;
   try {
-    final dataApp = await Firebase.initializeApp(
-      name: 'aaj_data',
-      options: const FirebaseOptions(
-        apiKey: AppConst.firebaseApiKey,
-        authDomain: AppConst.firebaseAuthDomain,
-        projectId: AppConst.firebaseProjectId,
-        storageBucket: AppConst.firebaseStorageBucket,
-        messagingSenderId: AppConst.firebaseSenderId,
-        appId: AppConst.firebaseAppId,
-      ),
-    );
-    dataDb = FirebaseFirestore.instanceFor(app: dataApp);
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    } else {
+      await Firebase.initializeApp(
+        options: const FirebaseOptions(
+          apiKey: AppConst.firebaseApiKey,
+          authDomain: AppConst.firebaseAuthDomain,
+          projectId: AppConst.firebaseProjectId,
+          storageBucket: AppConst.firebaseStorageBucket,
+          messagingSenderId: AppConst.firebaseSenderId,
+          appId: AppConst.firebaseAppId,
+        ),
+      );
+    }
+    dataDb = FirebaseFirestore.instance;
     fbReady = true;
   } catch (_) {}
 
