@@ -892,6 +892,49 @@ class _AccountTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.emerald,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        icon: const Icon(Icons.laptop_mac_rounded, size: 18),
+                        label: const Text(
+                          'فتح نسخة الويب (لابتوب وآيفون)',
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
+                        ),
+                        onPressed: () => launchUrl(
+                          Uri.parse(AppConst.webAppUrl),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.outlined(
+                      tooltip: 'نسخ الرابط',
+                      icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.emerald),
+                      onPressed: () async {
+                        await Clipboard.setData(const ClipboardData(text: AppConst.webAppUrl));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('تم نسخ رابط نسخة الويب (لابتوب وآيفون)!')),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  AppConst.webAppUrl,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 10.5, color: AppColors.muted),
+                ),
+                const Divider(height: 20),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.system_update, color: AppColors.silverText),
                   label: const Text(

@@ -27,6 +27,7 @@ class AppConst {
   static const monthlyPriceLabel = '5\$';
   static const bookingBaseUrl = 'https://y01588442-ship-it.github.io/aj-doctor/booking.html';
   static const privacyUrl = 'https://y01588442-ship-it.github.io/aj-doctor/privacy-policy.html';
+  static const webAppUrl = 'https://y01588442-ship-it.github.io/aj-doctor/app/';
 
   static const firebaseApiKey = 'AIzaSyBBh3S-OifCLLlcWoD-W5IEq48EsVDLNiI';
   static const firebaseAuthDomain = 'aaaj-d58be.firebaseapp.com';
