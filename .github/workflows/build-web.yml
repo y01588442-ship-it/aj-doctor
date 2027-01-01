@@ -12,12 +12,20 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Build Web PWA (Local CanvasKit — No VPN Needed)
+      - name: Build Web PWA (Local CanvasKit + No Stale Cache)
         run: |
           flutter config --enable-web
           flutter create --org com.yahyanashab --project-name smilecare --platforms=web .
           flutter pub get
-          flutter build web --release --base-href "/aj-doctor/app/" --no-web-resources-cdn
+          flutter build web --release --base-href "/aj-doctor/app/" --no-web-resources-cdn --pwa-strategy=none
+          python3 - << 'PY'
+          p = "build/web/index.html"
+          html = open(p, encoding="utf-8").read()
+          loader = """<style>html,body{margin:0;height:100%;background:#0E1622;color:#E2E8F0;font-family:system-ui,-apple-system,sans-serif}#aaj-loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E1622;z-index:9999}#aaj-spin{width:38px;height:38px;border:3px solid rgba(56,189,248,.25);border-top-color:#38BDF8;border-radius:50%;animation:s .9s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style><div id="aaj-loader"><div id="aaj-spin"></div><div style="font-weight:800;font-size:15px">جاري تحميل عَاج...</div></div><script>window.addEventListener('flutter-first-frame',function(){var e=document.getElementById('aaj-loader');if(e)e.remove();});setTimeout(function(){var e=document.getElementById('aaj-loader');if(e)e.remove();},25000);</script>"""
+          if "</head>" in html and "aaj-loader" not in html:
+              html = html.replace("</head>", loader + "\n</head>", 1)
+          open(p, "w", encoding="utf-8").write(html)
+          PY
           mkdir -p pages_out/app pages_out/assets
           cp -r build/web/* pages_out/app/
           [ -f assets/icon.png ] && cp -f assets/icon.png pages_out/assets/icon.png || true
@@ -25,7 +33,7 @@ jobs:
             [ -f "$f" ] && cp -f "$f" "pages_out/$f"
           done
           touch pages_out/.nojekyll
-          printf '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/"><title>عَاج</title></head><body><a href="app/">فتح تطبيق عَاج</a> | <a href="booking.html">حجز موعد</a></body></html>\n' > pages_out/index.html
+          printf '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/"><title>عَاج</title></head><body style="background:#0E1622;color:#fff;font-family:sans-serif;text-align:center;padding-top:40px"><a style="color:#38BDF8" href="app/">فتح تطبيق عَاج</a> | <a style="color:#38BDF8" href="booking.html">حجز موعد</a></body></html>\n' > pages_out/index.html
           cd build/web && zip -r "../../aaj-clinic-web-pwa.zip" .
       - uses: actions/upload-artifact@v4
         with:
