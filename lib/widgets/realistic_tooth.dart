@@ -609,12 +609,33 @@ class _RealisticToothPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = Colors.white.withOpacity(0.85),
     );
+    // شقوق مضغ دقيقة فوق التلبيسة للأضراس والضواحك لتبدو كسن حقيقي
+    if (anatomy.kind == ToothKind.molar || anatomy.kind == ToothKind.premolar) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(cx - ch * 0.42, neckY + (crownBot - neckY) * 0.62)
+          ..quadraticBezierTo(cx, neckY + (crownBot - neckY) * 0.54, cx + ch * 0.42, neckY + (crownBot - neckY) * 0.62),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = rim.withOpacity(0.40),
+      );
+    }
+    // طوق عنق اللثة/التلبيسة (cervical margin)
+    canvas.drawLine(
+      Offset(cx - ch * 0.68, neckY + 1.2),
+      Offset(cx + ch * 0.68, neckY + 1.2),
+      Paint()
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..color = rim.withOpacity(0.75),
+    );
     // حافة العنق للتاج
     canvas.drawPath(
       crownPath,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
+        ..strokeWidth = 1.35
         ..color = rim,
     );
   }
@@ -632,12 +653,18 @@ class _RealisticToothPainter extends CustomPainter {
     required double w,
   }) {
     final pulpY = neckY + (crownBot - neckY) * 0.28;
-    final canalColor = hasRetreat ? const Color(0xFFBE185D) : const Color(0xFF7C3AED);
+    final canalColor = hasRetreat ? const Color(0xFFBE185D) : const Color(0xFFEA580C);
+    final canalCore = hasRetreat ? const Color(0xFFF472B6) : const Color(0xFFFDBA74);
     final canalPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.3, w * 0.042)
+      ..strokeWidth = math.max(1.6, w * 0.050)
       ..strokeCap = StrokeCap.round
       ..color = canalColor;
+    final canalInner = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.7, w * 0.020)
+      ..strokeCap = StrokeCap.round
+      ..color = canalCore.withOpacity(0.90);
 
     final tips = <Offset>[];
     if (anatomy.rootCount == 3) {
@@ -661,17 +688,24 @@ class _RealisticToothPainter extends CustomPainter {
           ..moveTo(cx, pulpY)
           ..quadraticBezierTo((cx + tip.dx) / 2, neckY - 3, tip.dx, tip.dy);
         if (hasRetreat && !hasRct) {
-          _drawDashedPath(canvas, cp, canalPaint, dash: 2.2, gap: 1.6);
+          _drawDashedPath(canvas, cp, canalPaint, dash: 2.4, gap: 1.6);
         } else {
+          // هالة كوتابيركا ثلاثية الأبعاد داخل القناة الجذرية
           canvas.drawPath(cp, canalPaint);
+          canvas.drawPath(cp, canalInner);
         }
         if (hasRetreat) {
           canvas.drawCircle(
             tip,
-            2.6,
+            3.2,
+            Paint()..color = const Color(0xFFBE185D).withOpacity(0.28),
+          );
+          canvas.drawCircle(
+            tip,
+            2.3,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.0
+              ..strokeWidth = 0.9
               ..color = const Color(0xFFBE185D),
           );
         }
@@ -769,20 +803,36 @@ class _RealisticToothPainter extends CustomPainter {
       ..quadraticBezierTo(r.right - fw * 0.22, r.bottom + 0.8, r.center.dx, r.bottom - 1)
       ..quadraticBezierTo(r.left + fw * 0.22, r.bottom, r.left, r.center.dy)
       ..close();
+    // ظل حافة الحشوة على سطح التاج
+    canvas.save();
+    canvas.translate(0.5, 0.8);
+    canvas.drawPath(p, Paint()..color = const Color(0xFF0F172A).withOpacity(0.25));
+    canvas.restore();
+    // ملمس حشوة تجميلية/أملغم مجسمة بإضاءة ثلاثية الأبعاد
     canvas.drawPath(
       p,
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF93C5FD), Color(0xFF2563EB), Color(0xFF1D4ED8)],
+          colors: [Color(0xFFE0F2FE), Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+          stops: [0.0, 0.35, 0.72, 1.0],
         ).createShader(r),
+    );
+    // لمعة مصقولة فوق الحشوة
+    canvas.drawLine(
+      Offset(r.left + fw * 0.22, r.top + fh * 0.32),
+      Offset(r.right - fw * 0.26, r.top + fh * 0.30),
+      Paint()
+        ..strokeWidth = 1.0
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withOpacity(0.75),
     );
     canvas.drawPath(
       p,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
+        ..strokeWidth = 0.85
         ..color = const Color(0xFF1E3A8A),
     );
   }
@@ -806,8 +856,23 @@ class _RealisticToothPainter extends CustomPainter {
       }
     }
     blob.close();
-    canvas.drawPath(blob, Paint()..color = const Color(0xFF7F1D1D));
-    canvas.drawCircle(center, radius * 0.45, Paint()..color = const Color(0xFFDC2626).withOpacity(0.95));
+    // هالة نخر متغيّر اللون (demineralized enamel halo)
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(1.22, 1.22);
+    canvas.translate(-center.dx, -center.dy);
+    canvas.drawPath(blob, Paint()..color = const Color(0xFFB45309).withOpacity(0.45));
+    canvas.restore();
+    // جسم التسوس الداكن الواقعي
+    canvas.drawPath(
+      blob,
+      Paint()
+        ..shader = RadialGradient(
+          colors: const [Color(0xFF2B0E06), Color(0xFF5C2111), Color(0xFF92400E)],
+          stops: const [0.0, 0.58, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: radius * 1.1)),
+    );
+    canvas.drawCircle(center, radius * 0.32, Paint()..color = const Color(0xFF1C0A04).withOpacity(0.92));
   }
 
   void _drawScalingWave(Canvas canvas, double cx, double neckY, double nh, double ch) {
@@ -823,8 +888,11 @@ class _RealisticToothPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = const Color(0xFF0284C7),
     );
-    // لمعة نظافة صغيرة
-    canvas.drawCircle(Offset(cx + ch * 0.55, neckY - 1.5), 1.6, Paint()..color = const Color(0xFF38BDF8));
+    // لمعات نظافة فوق العنق
+    final sp = Paint()..color = const Color(0xFFE0F2FE);
+    canvas.drawCircle(Offset(cx + ch * 0.52, neckY - 1.6), 1.7, sp);
+    canvas.drawCircle(Offset(cx - ch * 0.44, neckY - 1.2), 1.2, sp);
+    canvas.drawCircle(Offset(cx + ch * 0.16, neckY + 3.0), 1.0, Paint()..color = const Color(0xFF38BDF8));
   }
 
   void _drawDentureClasp(Canvas canvas, double cx, double neckY, double nh, double ch) {
@@ -834,12 +902,21 @@ class _RealisticToothPainter extends CustomPainter {
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round
       ..color = const Color(0xFF0369A1);
+    // قاعدة الأكريل الوردي عند عنق السن
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(cx, neckY - 0.5), width: nh * 2.25, height: 4.4),
+        const Radius.circular(2.2),
+      ),
+      Paint()..color = const Color(0xFFDB7093).withOpacity(0.75),
+    );
+    // مشبك كروم-كوبالت لامع
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(cx, y), width: nh * 2.15, height: 6.5),
+      Rect.fromCenter(center: Offset(cx, y), width: nh * 2.18, height: 6.8),
       0.15,
       math.pi - 0.30,
       false,
-      cp,
+      cp..color = const Color(0xFFCBD5E1),
     );
   }
 
