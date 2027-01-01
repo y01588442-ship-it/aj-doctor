@@ -138,7 +138,7 @@ class RealisticToothWidget extends StatelessWidget {
                     color: selected
                         ? const Color(0xFF38BDF8)
                         : isExtracted
-                            ? const Color(0xFF64748B)
+                            ? const Color(0xFFCBD5E1)
                             : AppColors.obsidian,
                   ),
                 ),
@@ -158,28 +158,7 @@ class RealisticToothWidget extends StatelessWidget {
                 child: const Icon(Icons.check, size: 9, color: Color(0xFF38BDF8)),
               ),
             )
-          else if (active.length > 1)
-            Positioned(
-              top: -4,
-              right: -3,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                  color: AppColors.silverText,
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0xFF38BDF8), width: 1),
-                ),
-                child: Text(
-                  '${active.length}',
-                  style: const TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF38BDF8),
-                    height: 1.0,
-                  ),
-                ),
-              ),
-            ),
+
         ],
       ),
     );
@@ -259,9 +238,42 @@ class _RealisticToothPainter extends CustomPainter {
       _drawEmptySocket(canvas, cx, neckY, crownBot, rootTop, crownHalfW, neckHalfW, crownPath, rootPaths, hasImplant);
       if (hasImplant) {
         _drawImplantFixture(canvas, cx, rootTop, neckY, crownBot, crownHalfW, neckHalfW, hasCrown || hasPorcelain || hasZircon);
-        if (hasCrown || hasPorcelain || hasZircon) {
-          _drawCrownOverlay(canvas, crownPath, cx, neckY, crownBot, crownHalfW, hasGold: hasCrown, hasPorcelain: hasPorcelain, hasZircon: hasZircon);
-        }
+      }
+      if (hasRct || hasRetreat || hasPost) {
+        _drawRootCanals(
+          canvas,
+          cx,
+          rootTop,
+          neckY,
+          crownBot,
+          neckHalfW,
+          hasRct: hasRct,
+          hasRetreat: hasRetreat,
+          hasPost: hasPost,
+          w: w,
+        );
+      }
+      if (hasCrown || hasPorcelain || hasZircon) {
+        _drawCrownOverlay(
+          canvas,
+          crownPath,
+          cx,
+          neckY,
+          crownBot,
+          crownHalfW,
+          hasGold: hasCrown,
+          hasPorcelain: hasPorcelain,
+          hasZircon: hasZircon,
+        );
+      }
+      if (hasScaling) {
+        _drawScalingWave(canvas, cx, neckY, neckHalfW, crownHalfW);
+      }
+      if (hasFilling) {
+        _drawFillingOverlay(canvas, cx, neckY, crownBot, crownHalfW);
+      }
+      if (hasCaries) {
+        _drawCariesOverlay(canvas, cx, neckY, crownBot, crownHalfW, shiftAside: hasFilling);
       }
       if (hasDenture) {
         _drawDentureClasp(canvas, cx, neckY, neckHalfW, crownHalfW);
